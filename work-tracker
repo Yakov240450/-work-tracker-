@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>מעקב ימי עבודה</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      direction: rtl;
+      padding: 20px;
+      background-color: #f9f9f9;
+    }
+    h2 {
+      text-align: center;
+    }
+    .form-section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .form-section label {
+      flex: 1 1 150px;
+      display: flex;
+      flex-direction: column;
+    }
+    input, button {
+      padding: 8px;
+      font-size: 16px;
+    }
+    button {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+    }
+    th {
+      background-color: #e0e0e0;
+    }
+    .total-row {
+      font-weight: bold;
+      background-color: #d0ffd0;
+    }
+    @media (max-width: 600px) {
+      .form-section {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h2>מעקב ימי עבודה</h2>
+
+  <div class="form-section">
+    <label>תאריך: <input type="date" id="date"></label>
+    <label>שעת התחלה: <input type="time" id="start"></label>
+    <label>שעת סיום: <input type="time" id="end"></label>
+    <label>שכר לשעה (₪): <input type="number" id="rate" placeholder="לדוגמה: 50"></label>
+    <button onclick="addWorkDay()">הוסף יום עבודה</button>
+  </div>
+
+  <table id="workTable">
+    <thead>
+      <tr>
+        <th>תאריך</th>
+        <th>התחלה</th>
+        <th>סיום</th>
+        <th>שעות</th>
+        <th>תשלום (₪)</th>
+        <th>מחק</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+    <tfoot>
+      <tr class="total-row">
+        <td colspan="3">סה"כ</td>
+        <td id="totalHours">0.00</td>
+        <td id="totalPay">₪0.00</td>
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <script>
+    function addWorkDay() {
+      const date = document.getElementById("date").value;
+      const start = document.getElementById("start").value;
+      const end = document.getElementById("end").value;
+      const rate = parseFloat(document.getElementById("rate").value);
+
+      if (!date || !start || !end || isNaN(rate)) return;
+
+      const startTime = new Date(`1970-01-01T${start}:00`);
+      const endTime = new Date(`1970-01-01T${end}:00`);
+      const hours = ((endTime - startTime) / (1000 * 60 * 60)).toFixed(2);
+      const pay = (hours * rate).toFixed(2);
+
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${date}</td>
+        <td>${start}</td>
+        <td>${end}</td>
+        <td>${hours}</td>
+        <td>₪${pay}</td>
+        <td><button onclick="deleteRow(this)">מחק</button></td>
+      `;
+      document.getElementById("tableBody").appendChild(row);
+      updateTotals();
+    }
+
+    function deleteRow(btn) {
+      btn.parentElement.parentElement.remove();
+      updateTotals();
+    }
+
+    function updateTotals() {
+      let totalHours = 0;
+      let totalPay = 0;
+      const rows = document.querySelectorAll("#tableBody tr");
+      rows.forEach(row => {
+        totalHours += parseFloat(row.cells[3].textContent);
+        totalPay += parseFloat(row.cells[4].textContent.replace("₪", ""));
+      });
+      document.getElementById("totalHours").textContent = totalHours.toFixed(2);
+      document.getElementById("totalPay").textContent = `₪${totalPay.toFixed(2)}`;
+    }
+  </script>
+
+</body>
+</html>
